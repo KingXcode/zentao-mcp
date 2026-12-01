@@ -49,8 +49,11 @@ npm run mcp:manage -- --no-open --port 8765
 | `vscode` | VS Code / GitHub Copilot | `~/.copilot/mcp-config.json`，支持 `COPILOT_HOME` |
 | `vscode-local` | VS Code Local / 兼容配置 | macOS：`~/Library/Application Support/Code/User/mcp.json`；Windows：`%APPDATA%\Code\User\mcp.json`；Linux：`$XDG_CONFIG_HOME/Code/User/mcp.json`，未设置时使用 `~/.config` |
 | `gemini` | Gemini CLI | `~/.gemini/settings.json` |
+| `antigravity` | Google Antigravity | `~/.gemini/config/mcp_config.json` |
 
 VS Code 的 `vscode` 项使用当前官方文档推荐的 Copilot 全局配置（`mcpServers`）；Local harness、旧版 VS Code 和使用原有用户配置的场景可选择 `vscode-local`（`servers`）。通常只需选择适用于自己环境的一项。自定义 VS Code Profile、便携版、WSL 或远程环境，请在实际运行 Agent 的环境中操作，或通过 `--config` 指定配置文件。
+
+Antigravity 有独立的全局 MCP 配置文件 `~/.gemini/config/mcp_config.json`，与 Gemini CLI 的 `~/.gemini/settings.json` 不同；只安装 `gemini` 项不会让 Antigravity 读取到禅道 MCP，需在 Antigravity 中单独安装 `antigravity` 项并重启生效。
 
 配置格式参考：[Codex MCP](https://developers.openai.com/codex/mcp/)、[Claude Code MCP](https://code.claude.com/docs/en/mcp)、[Claude Desktop 本地 MCP](https://modelcontextprotocol.io/docs/develop/connect-local-servers)、[Cursor MCP](https://cursor.com/docs/context/mcp)、[Windsurf MCP](https://docs.windsurf.com/windsurf/cascade/mcp)、[VS Code MCP](https://code.visualstudio.com/docs/agent-customization/mcp-servers)、[Gemini CLI MCP](https://geminicli.com/docs/tools/mcp-server/)。
 

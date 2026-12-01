@@ -3,8 +3,9 @@ const token = $('meta[name="zentao-session"]').content;
 const descriptions = {
   codex: "桌面应用 / CLI / IDE 插件", "claude-code": "终端与 Code 会话", "claude-desktop": "桌面应用",
   cursor: "编辑器", windsurf: "编辑器", vscode: "Copilot 全局配置", "vscode-local": "Local harness / 旧版配置", gemini: "命令行助手",
+  antigravity: "Agent-first IDE（内置 Gemini CLI 配置）",
 };
-const icons = { codex: ">_", "claude-code": "✳", "claude-desktop": "✳", cursor: "C", windsurf: "W", vscode: "V", "vscode-local": "V", gemini: "✦" };
+const icons = { codex: ">_", "claude-code": "✳", "claude-desktop": "✳", cursor: "C", windsurf: "W", vscode: "V", "vscode-local": "V", gemini: "✦", antigravity: "G" };
 const stateLabels = { absent: "未安装", installed: "已注册", conflict: "同名冲突", error: "配置异常" };
 let state;
 let busy = false;

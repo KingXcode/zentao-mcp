@@ -94,6 +94,8 @@ test("configuration paths follow OS conventions and explicit config homes", () =
   assert.equal(windows.find((target) => target.id === "claude-desktop").configPath, "D:\\Roaming\\Claude\\claude_desktop_config.json");
   assert.equal(windows.find((target) => target.id === "vscode-local").configPath, "D:\\Roaming\\Code\\User\\mcp.json");
   assert.equal(windows.find((target) => target.id === "vscode").configPath, "D:\\Copilot\\mcp-config.json");
+  assert.equal(windows.find((target) => target.id === "antigravity").configPath, "C:\\Users\\Example\\.gemini\\config\\mcp_config.json");
   const linux = getAgentTargets({ home: "/home/example", platform: "linux", env: { XDG_CONFIG_HOME: "/tmp/xdg" } });
   assert.equal(linux.find((target) => target.id === "claude-desktop").configPath, "/tmp/xdg/Claude/claude_desktop_config.json");
+  assert.equal(linux.find((target) => target.id === "antigravity").configPath, "/home/example/.gemini/config/mcp_config.json");
 });

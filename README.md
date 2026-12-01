@@ -22,7 +22,7 @@
 - Windows：双击项目根目录的 `manage.cmd`。
 - Linux 或终端：在项目目录运行 `node scripts/manage-agents.mjs`。
 
-工具会自动补齐 npm 依赖并打开本地网页。填写禅道地址，按需配置账号密码，然后点击对应 Agent 的「安装」；也可以勾选多个 Agent 批量安装或卸载。支持 Codex、Claude Code、Claude Desktop、Cursor、Windsurf、VS Code / GitHub Copilot 和 Gemini CLI。
+工具会自动补齐 npm 依赖并打开本地网页。填写禅道地址，按需配置账号密码，然后点击对应 Agent 的「安装」；也可以勾选多个 Agent 批量安装或卸载。支持 Codex、Claude Code、Claude Desktop、Cursor、Windsurf、VS Code / GitHub Copilot、Gemini CLI 和 Google Antigravity。
 
 每次修改前自动备份原配置，保留其他 MCP、设置和注释；卸载只移除指向本项目的 `zentao` 注册，保留项目文件和 `.env`。安装后请保留此目录，重新启动对应 Agent。若已有其他来源的同名 MCP，工具会显示冲突并保留原配置。
 
