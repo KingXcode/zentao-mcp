@@ -8,9 +8,17 @@ import {
   detectImageMime,
 } from "../lib/zentao-bug-service.mjs";
 
-test("buildBugWebUrl preserves the Zentao deployment subpath", () => {
+test("buildBugWebUrl defaults to PATH_INFO and preserves the Zentao deployment subpath", () => {
+  assert.equal(
+    buildBugWebUrl("http://10.10.11.163:8080", 27747),
+    "http://10.10.11.163:8080/bug-view-27747.html",
+  );
   assert.equal(
     buildBugWebUrl("https://zentao.test/zentao/", 22530),
+    "https://zentao.test/zentao/bug-view-22530.html",
+  );
+  assert.equal(
+    buildBugWebUrl("https://zentao.test/zentao/", 22530, "get"),
     "https://zentao.test/zentao/index.php?m=bug&f=view&bugID=22530",
   );
 });
@@ -42,7 +50,7 @@ test("listProjectBugs reads every page and filters accounts and actionable statu
   assert.equal(result.total, 4);
   assert.equal(result.matched, 2);
   assert.deepEqual(result.bugs.map(({ id }) => id), [1, 3]);
-  assert.equal(result.bugs[0].webUrl, "http://zentao.test/index.php?m=bug&f=view&bugID=1");
+  assert.equal(result.bugs[0].webUrl, "http://zentao.test/bug-view-1.html");
 });
 
 test("listProjectBugs resolves the current account only when requested", async () => {
@@ -120,10 +128,18 @@ test("getBugDetail extracts deduplicated images from steps files and action comm
   };
   const service = createZentaoBugService({ baseUrl: "http://zentao.test", client: { get: async () => bug } });
   const detail = await service.getBugDetail({ bugId: 22530, includeActions: true });
-  assert.equal(detail.webUrl, "http://zentao.test/index.php?m=bug&f=view&bugID=22530");
+  assert.equal(detail.webUrl, "http://zentao.test/bug-view-22530.html");
   assert.deepEqual(detail.images.map(({ fileId, source }) => [fileId, source]), [[10, "steps"], [11, "file"]]);
   assert.equal(detail.steps, "step");
   assert.equal(detail.actions[0].comment, "comment");
+
+  const getService = createZentaoBugService({
+    baseUrl: "http://zentao.test",
+    webUrlStyle: "get",
+    client: { get: async () => bug },
+  });
+  const getDetail = await getService.getBugDetail({ bugId: 22530 });
+  assert.equal(getDetail.webUrl, "http://zentao.test/index.php?m=bug&f=view&bugID=22530");
 });
 
 test("getBugDetail preserves the legacy string-user summaries", async () => {
@@ -172,13 +188,27 @@ test("collectBugImages accepts only same-origin Zentao file-read routes", () => 
     steps: [
       '<img src="/index.php?m=file&f=read&fileID=10">',
       '<img src="http://zentao.test/index.php?m=file&f=read&fileID=11">',
+      '<img src="/file-read-15.png">',
+      '<img src="http://zentao.test/file-read-16.jpg">',
       '<img src="https://external.test/index.php?m=file&f=read&fileID=12">',
+      '<img src="https://external.test/file-read-17.png">',
       '<img src="/download?fileID=13">',
       '<img src="/index.php?m=bug&f=view&fileID=14">',
+      '<img src="/other/file-read-18.png">',
     ].join(""),
   }, "http://zentao.test");
 
-  assert.deepEqual(images.map(({ fileId }) => fileId), [10, 11]);
+  assert.deepEqual(images.map(({ fileId }) => fileId), [10, 11, 15, 16]);
+
+  const subpathImages = collectBugImages({
+    steps: [
+      '<img src="/zentao/file-read-20.webp">',
+      '<img src="file-read-21.png">',
+      '<img src="/other/file-read-22.png">',
+    ].join(""),
+  }, "https://zentao.test/zentao/");
+
+  assert.deepEqual(subpathImages.map(({ fileId }) => fileId), [20, 21]);
 });
 
 test("getBugImage rejects external and unrelated image sources before binary access", async () => {

@@ -26,12 +26,33 @@ test("loadRuntimeConfig reads an empty token and preserves a shell-sensitive pas
     assert.deepEqual(loadRuntimeConfig(envPath), {
       envPath: path.resolve(envPath),
       baseUrl: "https://zentao.test/",
+      webUrlStyle: "path_info",
       apiPrefix: "/api.php/v2/",
       initialToken: "",
       account: "robot",
       password: "pa#$$ word",
       timeoutMs: 2345,
     });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("loadRuntimeConfig parses ZENTAO_WEB_URL_STYLE and rejects invalid values", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "zentao-runtime-config-test-"));
+  const envPath = path.join(directory, ".env");
+  try {
+    await writeFile(envPath, "ZENTAO_BASE_URL=https://zentao.test\nZENTAO_WEB_URL_STYLE= GET \n");
+    assert.equal(loadRuntimeConfig(envPath).webUrlStyle, "get");
+
+    await writeFile(envPath, "ZENTAO_BASE_URL=https://zentao.test\nZENTAO_WEB_URL_STYLE=PATH_INFO\n");
+    assert.equal(loadRuntimeConfig(envPath).webUrlStyle, "path_info");
+
+    await writeFile(envPath, "ZENTAO_BASE_URL=https://zentao.test\nZENTAO_WEB_URL_STYLE=invalid\n");
+    assert.throws(
+      () => loadRuntimeConfig(envPath),
+      /ZENTAO_WEB_URL_STYLE 必须是 path_info 或 get/,
+    );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

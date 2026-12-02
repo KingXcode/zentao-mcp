@@ -23,6 +23,7 @@ test("runtime client exposes its configured base URL", async () => {
     await writeFile(envPath, "ZENTAO_BASE_URL=https://zentao.test/\nZENTAO_TOKEN=token\n");
     const client = createRuntimeClient({ envPath, launcherPath: "/fixed.command" });
     assert.equal(client.baseUrl, "https://zentao.test/");
+    assert.equal(client.webUrlStyle, "path_info");
     assert.equal(typeof client.getBinary, "function");
   } finally {
     await rm(directory, { recursive: true, force: true });

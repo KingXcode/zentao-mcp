@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { createMcpOutput } from "./lib/mcp-output.mjs";
 import { createRuntimeClient } from "./lib/runtime-client.mjs";
-import { createZentaoBugService } from "./lib/zentao-bug-service.mjs";
+import { buildBugWebUrl, createZentaoBugService } from "./lib/zentao-bug-service.mjs";
 
 const projectDirectory = path.dirname(fileURLToPath(import.meta.url));
 const envPath = path.join(projectDirectory, ".env");
@@ -21,7 +21,11 @@ const client = createRuntimeClient({
   launcherPath: credentialLauncherPath,
   fetchImpl: fetch,
 });
-const bugService = createZentaoBugService({ client, baseUrl: client.baseUrl });
+const bugService = createZentaoBugService({
+  client,
+  baseUrl: client.baseUrl,
+  webUrlStyle: client.webUrlStyle,
+});
 
 const zentaoGet = (path, query) => client.get(path, query);
 const { ok, fail, image } = createMcpOutput(
@@ -160,6 +164,7 @@ server.registerTool(
         openedBy: bug.openedBy,
         openedDate: bug.openedDate,
         deadline: bug.deadline,
+        webUrl: buildBugWebUrl(client.baseUrl, bug.id, client.webUrlStyle),
       }));
       return ok({ page, total: filteredBugs.length, limit, bugs });
     } catch (error) {
